@@ -23,7 +23,7 @@ export async function GET() {
       images: images,
     })
   } catch (error) {
-    console.error('[v0] Error reading dataset directory:', error)
+    console.error('Error reading dataset directory:', error)
     return Response.json({
       success: false,
       error: 'Failed to read dataset directory',

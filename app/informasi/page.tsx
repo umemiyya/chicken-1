@@ -45,26 +45,26 @@ export default function InformasiPage() {
   useEffect(() => {
     // Add small delay to ensure sessionStorage is available
     const timer = setTimeout(() => {
-      console.log('[v0] Checking sessionStorage for detection results...')
+      console.log('Checking sessionStorage for detection results...')
       const stored = sessionStorage.getItem('detectionResult')
-      console.log('[v0] SessionStorage data found:', !!stored)
+      console.log('SessionStorage data found:', !!stored)
       
       if (stored) {
         try {
           const data = JSON.parse(stored)
-          console.log('[v0] Parsed detection data:', data)
+          console.log('Parsed detection data:', data)
           setDetectionData(data)
 
           // Parse API results
           const apiResult = data.result
-          console.log('[v0] API Result:', apiResult)
+          console.log('API Result:', apiResult)
 
           const totalChickens = apiResult.count || apiResult.predictions?.length || 0
           const avgConfidence = apiResult.predictions && apiResult.predictions.length > 0
             ? (apiResult.predictions.reduce((sum: number, p: any) => sum + (p.confidence || 0), 0) / apiResult.predictions.length) * 100
             : 0
 
-          console.log('[v0] Total chickens:', totalChickens, 'Avg confidence:', avgConfidence)
+          console.log('Total chickens:', totalChickens, 'Avg confidence:', avgConfidence)
 
           setDetectionResults({
             totalChickens,
@@ -87,10 +87,10 @@ export default function InformasiPage() {
             label: pred.class || 'Ayam',
           }))
 
-          console.log('[v0] Detection list:', detectionList)
+          console.log('Detection list:', detectionList)
           setDetections(detectionList)
         } catch (err) {
-          console.error('[v0] Error parsing detection data:', err)
+          console.error('Error parsing detection data:', err)
         }
       }
       setIsLoading(false)

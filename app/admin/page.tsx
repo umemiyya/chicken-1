@@ -42,7 +42,7 @@ export default function AdminPage() {
           setDatasetImages(data.images)
         }
       } catch (error) {
-        console.error('[v0] Error loading dataset:', error)
+        console.error('Error loading dataset:', error)
       } finally {
         setIsLoadingDataset(false)
       }

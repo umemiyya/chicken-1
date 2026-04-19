@@ -191,14 +191,14 @@ const handleProcess = async () => {
   }),
 })
 
-    console.log('[v0] API Response status:', response.status)
+    console.log('API Response status:', response.status)
 
     if (!response.ok) {
       throw new Error(`API Error: ${response.status} ${response.statusText}`)
     }
 
     const result = await response.json()
-    console.log('[v0] Detection result:', result)
+    // console.log('[v0] Detection result:', result)
 
     // ✅ FIX FINAL: ambil array yang BENAR
     const predictionsRaw =
@@ -208,7 +208,7 @@ const handleProcess = async () => {
       ? predictionsRaw
       : []
 
-    console.log('[v0] Predictions:', predictions)
+    // console.log('[v0] Predictions:', predictions)
 
     // ✅ TOTAL AYAM
     const totalChickens = predictions.length
@@ -266,7 +266,7 @@ const handleProcess = async () => {
 
     // console.log('[v0] Detection complete, showing results')
   } catch (err) {
-    console.error('[v0] Error:', err)
+    console.error('Error:', err)
     setError(
       err instanceof Error
         ? err.message

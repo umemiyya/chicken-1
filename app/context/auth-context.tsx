@@ -47,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         setUser(JSON.parse(stored))
       } catch (err) {
-        console.error('[v0] Failed to parse stored user:', err)
+        console.error('Failed to parse stored user:', err)
       }
     }
     setIsHydrated(true)

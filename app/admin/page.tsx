@@ -4,13 +4,22 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/app/context/auth-context'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
-import { Upload, Users, Settings, BarChart3, AlertCircle } from 'lucide-react'
+import { Upload, Users, Settings, BarChart3, AlertCircle, Trash2, Download } from 'lucide-react'
 import { useEffect, useState } from 'react'
+
+interface DatasetImage {
+  name: string
+  path: string
+  url: string
+}
 
 export default function AdminPage() {
   const router = useRouter()
   const { isLoggedIn, user } = useAuth()
   const [isAuthorized, setIsAuthorized] = useState(false)
+  const [datasetImages, setDatasetImages] = useState<DatasetImage[]>([])
+  const [isLoadingDataset, setIsLoadingDataset] = useState(true)
+  const [selectedImage, setSelectedImage] = useState<DatasetImage | null>(null)
 
   // Check if admin
   useEffect(() => {
@@ -22,6 +31,27 @@ export default function AdminPage() {
       setIsAuthorized(true)
     }
   }, [isLoggedIn, user, router])
+
+  // Load dataset images
+  useEffect(() => {
+    const loadDataset = async () => {
+      try {
+        const response = await fetch('/api/dataset')
+        const data = await response.json()
+        if (data.success) {
+          setDatasetImages(data.images)
+        }
+      } catch (error) {
+        console.error('[v0] Error loading dataset:', error)
+      } finally {
+        setIsLoadingDataset(false)
+      }
+    }
+
+    if (isAuthorized) {
+      loadDataset()
+    }
+  }, [isAuthorized])
 
   if (!isAuthorized) {
     return null
@@ -44,7 +74,7 @@ export default function AdminPage() {
           </div>
 
           {/* Stats Grid */}
-          <div className="grid md:grid-cols-4 gap-4 mb-12">
+          {/* <div className="grid md:grid-cols-4 gap-4 mb-12">
             <div className="bg-card border border-border rounded-xl p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -79,17 +109,17 @@ export default function AdminPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-muted-foreground text-sm mb-1">Dataset Images</p>
-                  <p className="text-3xl font-bold text-foreground">5,678</p>
+                  <p className="text-3xl font-bold text-foreground">{datasetImages.length}</p>
                 </div>
                 <div className="text-4xl opacity-20">📸</div>
               </div>
             </div>
-          </div>
+          </div> */}
 
           {/* Admin Features */}
           <div className="grid md:grid-cols-2 gap-6 mb-12">
             {/* Dataset Management */}
-            <div className="bg-card border border-border rounded-2xl p-8">
+            {/* <div className="bg-card border border-border rounded-2xl p-8">
               <div className="flex items-start justify-between mb-6">
                 <div className="flex items-start gap-4">
                   <div className="bg-primary/10 p-3 rounded-lg">
@@ -117,10 +147,10 @@ export default function AdminPage() {
                   Upload Dataset
                 </button>
               </div>
-            </div>
+            </div> */}
 
             {/* Model Training */}
-            <div className="bg-card border border-border rounded-2xl p-8">
+            {/* <div className="bg-card border border-border rounded-2xl p-8">
               <div className="flex items-start justify-between mb-6">
                 <div className="flex items-start gap-4">
                   <div className="bg-accent/10 p-3 rounded-lg">
@@ -147,10 +177,10 @@ export default function AdminPage() {
                   Mulai Training
                 </button>
               </div>
-            </div>
+            </div> */}
 
             {/* User Management */}
-            <div className="bg-card border border-border rounded-2xl p-8">
+            {/* <div className="bg-card border border-border rounded-2xl p-8">
               <div className="flex items-start justify-between mb-6">
                 <div className="flex items-start gap-4">
                   <div className="bg-secondary p-3 rounded-lg">
@@ -185,10 +215,10 @@ export default function AdminPage() {
               <button className="w-full bg-secondary text-foreground py-2 rounded-lg hover:bg-secondary/80 transition-colors font-medium text-sm">
                 Tambah Pengguna Baru
               </button>
-            </div>
+            </div> */}
 
             {/* System Settings */}
-            <div className="bg-card border border-border rounded-2xl p-8">
+            {/* <div className="bg-card border border-border rounded-2xl p-8">
               <div className="flex items-start justify-between mb-6">
                 <div className="flex items-start gap-4">
                   <div className="bg-muted p-3 rounded-lg">
@@ -213,11 +243,109 @@ export default function AdminPage() {
                   Simpan Pengaturan
                 </button>
               </div>
-            </div>
+            </div> */}
           </div>
 
+          {/* Dataset Gallery Section */}
+          <div className="mb-12">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-2xl font-bold text-foreground">Dataset Gallery</h2>
+                <p className="text-muted-foreground">Semua gambar training yang tersedia</p>
+              </div>
+              <div className="text-sm text-muted-foreground bg-card px-4 py-2 rounded-lg border border-border">
+                Total: {datasetImages.length} gambar
+              </div>
+            </div>
+
+            {isLoadingDataset ? (
+              <div className="flex items-center justify-center py-12">
+                <p className="text-muted-foreground">Memuat dataset...</p>
+              </div>
+            ) : datasetImages.length > 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                {datasetImages.map((image) => (
+                  <div
+                    key={image.name}
+                    onClick={() => setSelectedImage(image)}
+                    className="group relative bg-card border border-border rounded-lg overflow-hidden hover:border-primary cursor-pointer transition-all hover:shadow-lg"
+                  >
+                    <div className="aspect-square overflow-hidden bg-muted">
+                      <img
+                        src={image.url}
+                        alt={image.name}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                      />
+                    </div>
+                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                      <button className="p-2 bg-primary rounded-lg hover:bg-primary/90 transition-colors">
+                        <Download size={16} className="text-primary-foreground" />
+                      </button>
+                      <button className="p-2 bg-destructive rounded-lg hover:bg-destructive/90 transition-colors">
+                        <Trash2 size={16} className="text-destructive-foreground" />
+                      </button>
+                    </div>
+                    <div className="p-2 bg-muted/50 border-t border-border">
+                      <p className="text-xs font-medium text-foreground truncate">{image.name}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="bg-card border border-border rounded-lg p-12 text-center">
+                <p className="text-muted-foreground">Tidak ada gambar dataset</p>
+              </div>
+            )}
+          </div>
+
+          {/* Image Preview Modal */}
+          {selectedImage && (
+            <div
+              className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+              onClick={() => setSelectedImage(null)}
+            >
+              <div
+                className="bg-card rounded-2xl max-w-2xl w-full overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between p-6 border-b border-border bg-muted/50">
+                  <h3 className="font-bold text-foreground">{selectedImage.name}</h3>
+                  <button
+                    onClick={() => setSelectedImage(null)}
+                    className="text-muted-foreground hover:text-foreground text-2xl"
+                  >
+                    ×
+                  </button>
+                </div>
+                <div className="bg-muted aspect-video overflow-hidden">
+                  <img
+                    src={selectedImage.url}
+                    alt={selectedImage.name}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div className="p-6 border-t border-border flex gap-3">
+                  <button className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">
+                    <Download size={16} />
+                    Download
+                  </button>
+                  <button className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-destructive text-destructive-foreground rounded-lg hover:bg-destructive/90 transition-colors">
+                    <Trash2 size={16} />
+                    Delete
+                  </button>
+                  <button
+                    onClick={() => setSelectedImage(null)}
+                    className="flex-1 px-4 py-2 bg-secondary text-foreground rounded-lg hover:bg-secondary/80 transition-colors"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Alert */}
-          <div className="bg-accent/10 border border-accent rounded-xl p-6 flex items-start gap-4">
+          {/* <div className="bg-accent/10 border border-accent rounded-xl p-6 flex items-start gap-4">
             <AlertCircle className="text-accent flex-shrink-0 mt-1" size={20} />
             <div>
               <h4 className="font-bold text-foreground mb-1">Info Demo</h4>
@@ -225,7 +353,7 @@ export default function AdminPage() {
                 Ini adalah dashboard admin demo. Semua fitur hanya untuk tampilan UI. Untuk fitur sebenarnya, diperlukan backend development.
               </p>
             </div>
-          </div>
+          </div> */}
         </div>
       </section>
 

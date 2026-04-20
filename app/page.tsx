@@ -21,11 +21,11 @@ export default function Home() {
             <p className="text-lg text-muted-foreground mb-8 text-balance">
               Deteksi dan hitung jumlah ayam dengan teknologi AI YOLOv12. Hemat waktu, kurangi kesalahan, tingkatkan efisiensi peternakan Anda.
             </p>
-            <Link href="/deteksi">
-              <button className="bg-primary text-primary-foreground px-8 py-4 rounded-xl font-semibold hover:bg-primary/90 transition-colors inline-flex items-center gap-2">
-                Mulai Hitung Ayam
-                <ArrowRight size={20} />
-              </button>
+            <Link
+                href="/login"
+                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium"
+              >
+                Mulai Menghitung Ayam <ArrowRight className="inline-block ml-1" size={16} />
             </Link>
           </div>
 
